@@ -1,10 +1,15 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { features } from "@/lib/features";
 
-const supabase = createClient(
-  process.env.SUPABASE_URL!,
-  process.env.SUPABASE_KEY!
-);
+// Created lazily so the build doesn't require Supabase env vars while the chat is disabled.
+let supabaseClient: SupabaseClient | null = null;
+function getSupabase() {
+  if (!supabaseClient) {
+    supabaseClient = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_KEY!);
+  }
+  return supabaseClient;
+}
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 10;
@@ -126,6 +131,9 @@ ANSWER:
 
 // ---------- API handler ----------
 export async function POST(req: Request) {
+  if (!features.aiChat) {
+    return NextResponse.json({ error: "Joshi's AI is currently offline." }, { status: 503 });
+  }
   try {
     const clientKey = getClientKey(req);
     const body = await req.json();
@@ -165,7 +173,7 @@ export async function POST(req: Request) {
     const embedding = await getEmbedding(query);
 
     // 2. similarity search in Supabase
-    const { data, error } = await supabase.rpc("match_documents", {
+    const { data, error } = await getSupabase().rpc("match_documents", {
       query_embedding: embedding,
       match_count: 5,
     });

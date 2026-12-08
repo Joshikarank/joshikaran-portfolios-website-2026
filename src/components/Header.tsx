@@ -1,205 +1,238 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import { ArrowUpRight, ChevronDown, Command, Menu, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
+import Sigil from "@/components/Sigil";
+import { experiences, navLinks, profile } from "@/lib/data";
+import { cn } from "@/lib/utils";
+
+function useActiveSection(ids: string[], enabled: boolean) {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el);
+    });
+    return () => obs.disconnect();
+  }, [ids, enabled]);
+  return enabled ? active : null;
+}
+
+const ids = navLinks.map((l) => l.id);
 
 export default function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isExperienceDropdownOpen, setIsExperienceDropdownOpen] = useState(false);
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const active = useActiveSection(ids, isHome);
+  const [open, setOpen] = useState(false);
+  const [expOpen, setExpOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 });
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.style.overflow = open ? "hidden" : "";
+  }, [open]);
+
+  // Close the mobile menu on route change (render-time state adjustment).
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
+
+  const openPalette = () => window.dispatchEvent(new CustomEvent("palette:open"));
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur-xl">
-      {/* Glow effect background */}
-      <div className="absolute inset-0 bg-gradient-to-r from-primary/0 via-primary/10 to-primary/0 opacity-0 hover:opacity-100 transition-opacity duration-300" />
-      
-      {/* Animated top highlight */}
-      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+    <>
+      <motion.div
+        aria-hidden
+        className="fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-primary shadow-[0_0_12px_var(--primary)]"
+        style={{ scaleX: progress }}
+      />
 
-      <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
-        <Link 
-          href="/" 
-          className="group text-xl font-semibold tracking-tight relative"
+      <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
+        <div
+          className={cn(
+            "mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-2xl border px-3 py-2 transition-all duration-500 sm:px-4",
+            scrolled || open
+              ? "glass-strong border-glass-border shadow-[0_10px_40px_-20px_rgba(0,0,0,0.5)]"
+              : "border-transparent bg-transparent"
+          )}
         >
-          <span className="relative z-10">Joshi Karan.K</span>
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-primary/0 blur-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10" />
-        </Link>
-
-        {/* Mobile menu button */}
-        <button
-          className="md:hidden p-2 rounded-md hover:bg-primary/10 transition-colors"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-          aria-label="Toggle menu"
-        >
-          {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-
-        {/* Desktop navigation */}
-        <nav className="hidden items-center gap-6 text-sm text-foreground/70 md:flex">
-          <Link 
-            href="/#about" 
-            className="group transition relative py-2"
-          >
-            <span className="relative z-10">About</span>
-            <div className="absolute inset-0 bg-primary/10 blur rounded-md opacity-0 group-hover:opacity-100 transition-all duration-300 -z-10" />
-            <span className="absolute h-px w-0 bg-primary group-hover:w-full transition-all duration-300 bottom-0 left-0" />
+          <Link href="/" className="group flex items-center gap-2.5" aria-label="Home">
+            <Sigil className="h-8 w-8" />
+            <span className="font-display text-sm font-semibold tracking-tight">
+              JOSHI<span className="text-primary">KARAN</span>
+            </span>
           </Link>
-          <div 
-            className="relative"
-            onMouseLeave={() => setIsExperienceDropdownOpen(false)}
-          >
-            <div
-              className="group transition relative py-2 cursor-pointer"
-              onMouseEnter={() => setIsExperienceDropdownOpen(true)}
+
+          {/* Desktop nav */}
+          <nav className="relative hidden items-center gap-1 rounded-full border border-glass-border bg-glass p-1 backdrop-blur-xl md:flex">
+            {navLinks.map((l) => {
+              const isActive = active === l.id;
+              const isExp = l.id === "experience";
+              return (
+                <div
+                  key={l.id}
+                  className="relative"
+                  onMouseEnter={isExp ? () => setExpOpen(true) : undefined}
+                  onMouseLeave={isExp ? () => setExpOpen(false) : undefined}
+                >
+                  <Link
+                    href={`/#${l.id}`}
+                    className={cn(
+                      "relative flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[0.8rem] font-medium transition-colors",
+                      isActive ? "text-primary-foreground" : "text-foreground/70 hover:text-foreground"
+                    )}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-pill"
+                        className="absolute inset-0 -z-10 rounded-full bg-primary shadow-[0_0_20px_var(--glow)]"
+                        transition={{ type: "spring", stiffness: 400, damping: 34 }}
+                      />
+                    )}
+                    {l.label}
+                    {isExp && <ChevronDown className={cn("h-3 w-3 transition-transform", expOpen && "rotate-180")} />}
+                  </Link>
+
+                  {isExp && (
+                    <AnimatePresence>
+                      {expOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                          transition={{ duration: 0.18 }}
+                          className="absolute left-1/2 top-full w-72 -translate-x-1/2 pt-3"
+                        >
+                          <div className="glass-strong overflow-hidden rounded-2xl p-1.5 shadow-2xl">
+                            <p className="hud px-3 pb-1 pt-2 text-muted-foreground">Case files</p>
+                            {experiences.map((e) => (
+                              <Link
+                                key={e.slug}
+                                href={`/${e.slug}`}
+                                className="group/item flex items-center justify-between rounded-xl px-3 py-2.5 transition-colors hover:bg-primary/10"
+                              >
+                                <span>
+                                  <span className="block text-sm font-medium">{e.company}</span>
+                                  <span className="block text-xs text-muted-foreground">{e.title}</span>
+                                </span>
+                                <ArrowUpRight className="h-4 w-4 text-primary opacity-0 transition-all group-hover/item:translate-x-0.5 group-hover/item:opacity-100" />
+                              </Link>
+                            ))}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={openPalette}
+              className="hidden items-center gap-1.5 rounded-full border border-glass-border bg-glass px-3 py-2 text-xs text-muted-foreground backdrop-blur-xl transition-colors hover:border-primary/40 hover:text-foreground lg:flex"
+              aria-label="Open command palette"
             >
-              <Link 
-                href="/#experience" 
-                className="flex items-center gap-1"
+              <Command className="h-3.5 w-3.5" />
+              <span className="font-mono">K</span>
+            </button>
+            <ThemeToggle />
+            <button
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-glass-border bg-glass backdrop-blur-xl md:hidden"
+              onClick={() => setOpen((v) => !v)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+            >
+              {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile menu */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="fixed inset-0 z-30 bg-background/80 backdrop-blur-2xl md:hidden"
+            initial={{ clipPath: "circle(0% at calc(100% - 2.5rem) 2.5rem)" }}
+            animate={{ clipPath: "circle(150% at calc(100% - 2.5rem) 2.5rem)" }}
+            exit={{ clipPath: "circle(0% at calc(100% - 2.5rem) 2.5rem)" }}
+            transition={{ duration: 0.55, ease: [0.76, 0, 0.24, 1] }}
+          >
+            <div className="flex h-full flex-col justify-between px-6 pb-10 pt-28">
+              <nav className="flex flex-col">
+                {navLinks.map((l, i) => (
+                  <motion.div
+                    key={l.id}
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.15 + i * 0.05, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <Link
+                      href={`/#${l.id}`}
+                      onClick={() => setOpen(false)}
+                      className="group flex items-baseline gap-4 border-b border-border/60 py-4"
+                    >
+                      <span className="hud text-primary">0{i + 1}</span>
+                      <span className="font-display text-3xl font-semibold tracking-tight transition-colors group-active:text-primary">
+                        {l.label}
+                      </span>
+                    </Link>
+                    {l.id === "experience" && (
+                      <div className="flex gap-2 py-3 pl-9">
+                        {experiences.map((e) => (
+                          <Link
+                            key={e.slug}
+                            href={`/${e.slug}`}
+                            onClick={() => setOpen(false)}
+                            className="rounded-full border border-glass-border bg-glass px-3 py-1.5 text-xs"
+                          >
+                            {e.company}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </motion.div>
+                ))}
+              </nav>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.5 }}
+                className="flex items-center justify-between"
               >
-                <span className="relative z-10">Experience</span>
-                <ChevronDown className="w-3 h-3 relative z-10 transition-transform group-hover:rotate-180" />
-                <div className="absolute inset-0 bg-primary/10 blur rounded-md opacity-0 group-hover:opacity-100 transition-all duration-300 -z-10" />
-                <span className="absolute h-px w-0 bg-primary group-hover:w-full transition-all duration-300 bottom-0 left-0" />
-              </Link>
+                <span className="hud text-muted-foreground">{profile.location}</span>
+                <a href={`mailto:${profile.email}`} className="hud text-primary">
+                  Say hello ↗
+                </a>
+              </motion.div>
             </div>
-
-            {/* Dropdown Menu */}
-            {isExperienceDropdownOpen && (
-              <div 
-                className="absolute top-full left-0 mt-1 w-64 bg-background/95 dark:bg-background/98 backdrop-blur-xl border border-border/70 rounded-lg shadow-lg py-2 z-50"
-                onMouseEnter={() => setIsExperienceDropdownOpen(true)}
-                onMouseLeave={() => setIsExperienceDropdownOpen(false)}
-              >
-                <Link
-                  href="/#experience"
-                  className="block px-4 py-2 text-sm text-foreground/70 hover:text-primary hover:bg-primary/10 transition-colors"
-                  onClick={() => setIsExperienceDropdownOpen(false)}
-                >
-                  <div className="font-medium">View All Experience</div>
-                  <div className="text-xs text-muted-foreground">Scroll to experience section</div>
-                </Link>
-                <div className="border-t border-border/50 my-1"></div>
-                <Link
-                  href="/partmatters"
-                  className="block px-4 py-2 text-sm text-foreground/70 hover:text-primary hover:bg-primary/10 transition-colors"
-                  onClick={() => setIsExperienceDropdownOpen(false)}
-                >
-                  <div className="font-medium">Part Matters</div>
-                  <div className="text-xs text-muted-foreground">Full-stack Developer</div>
-                </Link>
-                <Link
-                  href="/locobuzz"
-                  className="block px-4 py-2 text-sm text-foreground/70 hover:text-primary hover:bg-primary/10 transition-colors"
-                  onClick={() => setIsExperienceDropdownOpen(false)}
-                >
-                  <div className="font-medium">Locobuzz Solutions</div>
-                  <div className="text-xs text-muted-foreground">Python Developer Intern</div>
-                </Link>
-              </div>
-            )}
-          </div>
-          <Link 
-            href="/#skills" 
-            className="group transition relative py-2"
-          >
-            <span className="relative z-10">Skills</span>
-            <div className="absolute inset-0 bg-primary/10 blur rounded-md opacity-0 group-hover:opacity-100 transition-all duration-300 -z-10" />
-            <span className="absolute h-px w-0 bg-primary group-hover:w-full transition-all duration-300 bottom-0 left-0" />
-          </Link>
-          <Link 
-            href="/#projects" 
-            className="group transition relative py-2"
-          >
-            <span className="relative z-10">Projects</span>
-            <div className="absolute inset-0 bg-primary/10 blur rounded-md opacity-0 group-hover:opacity-100 transition-all duration-300 -z-10" />
-            <span className="absolute h-px w-0 bg-primary group-hover:w-full transition-all duration-300 bottom-0 left-0" />
-          </Link>
-          <Link 
-            href="/#education" 
-            className="group transition relative py-2"
-          >
-            <span className="relative z-10">Education</span>
-            <div className="absolute inset-0 bg-primary/10 blur rounded-md opacity-0 group-hover:opacity-100 transition-all duration-300 -z-10" />
-            <span className="absolute h-px w-0 bg-primary group-hover:w-full transition-all duration-300 bottom-0 left-0" />
-          </Link>
-          <Link 
-            href="/#contact" 
-            className="group transition relative py-2"
-          >
-            <span className="relative z-10">Contact</span>
-            <div className="absolute inset-0 bg-primary/10 blur rounded-md opacity-0 group-hover:opacity-100 transition-all duration-300 -z-10" />
-            <span className="absolute h-px w-0 bg-primary group-hover:w-full transition-all duration-300 bottom-0 left-0" />
-          </Link>
-        </nav>
-
-        {/* Mobile navigation */}
-        {isMenuOpen && (
-          <div className="absolute top-full left-0 right-0 bg-background/95 backdrop-blur-xl border-b border-border/70 md:hidden">
-            <nav className="flex flex-col items-center gap-4 py-6 px-6 text-sm text-foreground/70">
-              <Link 
-                href="/#about" 
-                className="w-full text-center py-2 hover:text-primary transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                About
-              </Link>
-              <Link 
-                href="/#experience" 
-                className="w-full text-center py-2 hover:text-primary transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Experience
-              </Link>
-              <div className="w-full border-t border-border/30 my-2"></div>
-              <Link
-                href="/partmatters"
-                className="w-full text-center py-2 text-sm text-muted-foreground hover:text-primary transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                └ Part Matters
-              </Link>
-              <Link
-                href="/locobuzz"
-                className="w-full text-center py-2 text-sm text-muted-foreground hover:text-primary transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                └ Locobuzz Solutions
-              </Link>
-              <Link 
-                href="/#skills" 
-                className="w-full text-center py-2 hover:text-primary transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Skills
-              </Link>
-              <Link 
-                href="/#projects" 
-                className="w-full text-center py-2 hover:text-primary transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Projects
-              </Link>
-              <Link 
-                href="/#education" 
-                className="w-full text-center py-2 hover:text-primary transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Education
-              </Link>
-              <Link 
-                href="/#contact" 
-                className="w-full text-center py-2 hover:text-primary transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Contact
-              </Link>
-            </nav>
-          </div>
+          </motion.div>
         )}
-
-        <ThemeToggle />
-      </div>
-    </header>
+      </AnimatePresence>
+    </>
   );
 }

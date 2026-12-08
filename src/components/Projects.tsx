@@ -1,22 +1,32 @@
+import SectionHeading from "@/components/SectionHeading";
+import ProjectCard from "@/components/ProjectCard";
+import Reveal from "@/components/fx/Reveal";
 import { projects } from "@/lib/projects";
-import ProjectCard from "./ProjectCard";
+import { cn } from "@/lib/utils";
 
 export default function Projects() {
   return (
-    <section id="projects" className="py-20 px-6 max-w-6xl mx-auto">
-      <div className="mb-16 text-center">
-        <h2 className="text-4xl font-bold mb-4 bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-          Featured Projects
-        </h2>
-        <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-          A showcase of innovative solutions and technical implementations
-        </p>
-      </div>
-
-      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-        {projects.map((project, index) => (
-          <ProjectCard key={index} {...project} />
-        ))}
+    <section id="projects" className="relative mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
+      <SectionHeading
+        index="04"
+        label="Artifacts"
+        title={
+          <>
+            Things I&apos;ve <span className="text-primary">built</span>.
+          </>
+        }
+        description="Selected work across ML, LLM infrastructure and product engineering."
+      />
+      <div className="grid gap-5 md:grid-cols-2">
+        {projects.map((p, i) => {
+          // Feature the first card, plus the last one when it would otherwise sit alone on its row.
+          const featured = i === 0 || (i === projects.length - 1 && (projects.length - 1) % 2 === 1);
+          return (
+            <Reveal key={p.title} delay={(i % 2) * 0.08} className={cn(featured && "md:col-span-2")}>
+              <ProjectCard project={p} index={i} featured={featured} />
+            </Reveal>
+          );
+        })}
       </div>
     </section>
   );
