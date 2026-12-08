@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 const LINES = [
-  "BREACHING THE VEIL",
-  "BINDING SIGNAL · 13.08°N 80.27°E",
+  "INITIALIZING DEEP-SPACE RECEIVER",
+  "LOCKING SIGNAL · 13.08°N 80.27°E",
   "DECRYPTING TRANSMISSION",
-  "IT SEES YOU",
+  "UPLINK ESTABLISHED",
 ];
 const STEP_MS = 330;
 
@@ -69,7 +69,7 @@ export default function BootSequence() {
                 <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-[#ff2b40]" />
                 <span className="relative inline-flex h-3 w-3 rounded-full bg-[#ff2b40]" />
               </span>
-              <span className="hud text-[#ff2b40]">Something is transmitting</span>
+              <span className="hud text-[#ff2b40]">Incoming transmission</span>
             </div>
             <ul className="space-y-2 font-mono text-xs sm:text-sm">
               {LINES.map((line, i) => (

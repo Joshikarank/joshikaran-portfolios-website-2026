@@ -53,7 +53,6 @@ export default function Footer() {
         <span className="hud text-[0.58rem] text-muted-foreground">
           Press <kbd className="rounded border border-border px-1">Ctrl</kbd> + <kbd className="rounded border border-border px-1">K</kbd> to navigate
         </span>
-        <span className="hud text-[0.58rem] text-primary/60">Whatever you do, don&apos;t type 666</span>
       </div>
     </footer>
   );
