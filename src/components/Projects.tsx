@@ -9,10 +9,10 @@ export default function Projects() {
     <section id="projects" className="relative mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
       <SectionHeading
         index="04"
-        label="Artifacts"
+        label="Projects"
         title={
           <>
-            Things I&apos;ve <span className="text-primary">built</span>.
+            Selected <span className="text-primary">projects</span>.
           </>
         }
         description="Selected work across ML, LLM infrastructure and product engineering."

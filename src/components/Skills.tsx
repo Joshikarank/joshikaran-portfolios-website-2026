@@ -26,13 +26,13 @@ export default function Skills() {
     <section id="skills" className="relative mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
       <SectionHeading
         index="03"
-        label="Star chart"
+        label="Skills"
         title={
           <>
-            The <span className="text-primary">stack</span> in orbit.
+            Tools &amp; <span className="text-primary">technologies</span>.
           </>
         }
-        description="Select a system to bring its instruments into orbit."
+        description="Select a category to see the technologies I work with."
       />
 
       <Reveal className="glass grid overflow-hidden rounded-3xl lg:grid-cols-[320px_1fr]">
@@ -122,7 +122,7 @@ export default function Skills() {
           </div>
 
           <p className="hud text-center text-[0.6rem] text-muted-foreground">
-            System · <span className="text-primary">{group.title}</span> · {group.items.length} bodies detected
+            <span className="text-primary">{group.title}</span> · {group.items.length} technologies
           </p>
         </div>
       </Reveal>

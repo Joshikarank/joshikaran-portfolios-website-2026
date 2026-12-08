@@ -40,7 +40,7 @@ export default function Contact() {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(profile.email);
-      toast("Email copied — transmission ready");
+      toast("Email copied to clipboard");
     } catch {
       window.location.href = `mailto:${profile.email}`;
     }
@@ -62,13 +62,13 @@ export default function Contact() {
               <div className="flex items-center gap-3">
                 <span className="hud text-primary">{"// 05"}</span>
                 <span className="h-px w-10 bg-gradient-to-r from-primary to-transparent" />
-                <span className="hud text-muted-foreground">Open a channel</span>
+                <span className="hud text-muted-foreground">Contact</span>
               </div>
               <h2 className="mt-5 font-display text-[clamp(2.2rem,7vw,4.5rem)] font-semibold leading-[0.95] tracking-[-0.04em]">
-                Let&apos;s build something <span className="text-signal">out of this world.</span>
+                Have a role or project in mind? <span className="text-signal">Let&apos;s talk.</span>
               </h2>
               <p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-                Open to backend, AI and full-stack roles and collaborations. Send the mission brief — I reply fast.
+                I&apos;m open to backend, AI and full-stack roles, as well as freelance and collaboration opportunities. I&apos;ll get back to you promptly.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">

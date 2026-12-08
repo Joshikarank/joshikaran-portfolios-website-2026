@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CaseFile, { type CaseSection } from "@/components/CaseFile";
 import { experiences } from "@/lib/data";
 
-export const metadata: Metadata = { title: "Part Matters — Case file · Joshikaran K" };
+export const metadata: Metadata = { title: "Part Matters — Experience · Joshikaran K" };
 
 const sections: CaseSection[] = [
   {

@@ -126,12 +126,12 @@ export default function ProjectCard({ project, index, featured }: Props) {
               <Skeleton className="h-3 w-1/3" />
               <Skeleton className="h-3 w-2/3" />
               <Skeleton className="h-3 w-1/2" />
-              <span className="hud mt-2 text-[0.55rem] text-muted-foreground">Decoding signal…</span>
+              <span className="hud mt-2 text-[0.55rem] text-muted-foreground">Loading…</span>
             </motion.div>
           )}
         </AnimatePresence>
         <span className="hud absolute left-5 top-5 text-[0.6rem] text-muted-foreground">
-          ART-{String(index + 1).padStart(3, "0")}
+          {String(index + 1).padStart(2, "0")}
         </span>
         <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between">
           <div>

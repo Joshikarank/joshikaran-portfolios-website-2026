@@ -2,7 +2,7 @@ import Skeleton from "@/components/fx/Skeleton";
 
 export default function CaseFileSkeleton() {
   return (
-    <div className="mx-auto max-w-4xl px-5 pb-16 pt-28 sm:px-8 sm:pt-36" aria-busy="true" aria-label="Loading case file">
+    <div className="mx-auto max-w-4xl px-5 pb-16 pt-28 sm:px-8 sm:pt-36" aria-busy="true" aria-label="Loading experience details">
       <Skeleton className="h-9 w-32 rounded-full" />
       <Skeleton className="mt-14 h-3 w-40" />
       <Skeleton className="mt-5 h-14 w-3/4 sm:h-20" />

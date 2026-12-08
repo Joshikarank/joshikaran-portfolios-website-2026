@@ -126,7 +126,7 @@ export default function Header() {
                           className="absolute left-1/2 top-full w-72 -translate-x-1/2 pt-3"
                         >
                           <div className="glass-strong overflow-hidden rounded-2xl p-1.5 shadow-2xl">
-                            <p className="hud px-3 pb-1 pt-2 text-muted-foreground">Case files</p>
+                            <p className="hud px-3 pb-1 pt-2 text-muted-foreground">Experience details</p>
                             {experiences.map((e) => (
                               <Link
                                 key={e.slug}
@@ -226,7 +226,7 @@ export default function Header() {
               >
                 <span className="hud text-muted-foreground">{profile.location}</span>
                 <a href={`mailto:${profile.email}`} className="hud text-primary">
-                  Say hello ↗
+                  Email me ↗
                 </a>
               </motion.div>
             </div>

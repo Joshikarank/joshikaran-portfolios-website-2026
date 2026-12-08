@@ -78,15 +78,9 @@ function Orbital() {
       </div>
 
       {/* HUD tags */}
-      <div className="glass hud absolute -left-2 top-[18%] rounded-lg px-2.5 py-1.5 text-[0.55rem] sm:-left-6 sm:text-[0.6rem]">
-        <span className="text-muted-foreground">ID</span> <span className="text-foreground">JK-2002</span>
-      </div>
       <div className="glass hud absolute -right-2 top-[58%] flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[0.55rem] sm:-right-6 sm:text-[0.6rem]">
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]" />
-        <span className="text-foreground">Online</span>
-      </div>
-      <div className="hud absolute bottom-[2%] left-1/2 -translate-x-1/2 text-[0.55rem] text-muted-foreground">
-        Hover to decode
+        <span className="text-foreground">Available</span>
       </div>
     </div>
   );
@@ -109,9 +103,6 @@ export default function Hero() {
           <span key={c} className={cn("absolute h-6 w-6 border-primary/50", c)} />
         ))}
         <span className="hud absolute left-8 top-20 text-[0.6rem] text-muted-foreground">{profile.coords}</span>
-        <span className="hud absolute bottom-2 right-8 text-[0.6rem] text-muted-foreground">
-          Sector 07 · Signal strength ▮▮▮▮▯
-        </span>
       </div>
 
       <div className="mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-6">
@@ -127,7 +118,7 @@ export default function Hero() {
               <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
             </span>
             <span className="hud text-[0.6rem] text-foreground/80">
-              Open to <span className="hidden sm:inline">new </span>missions · <span className="hidden sm:inline">Chennai </span><LocalTime />
+              Open to <span className="hidden sm:inline">new </span>opportunities · <span className="hidden sm:inline">Chennai </span><LocalTime />
             </span>
           </motion.div>
 

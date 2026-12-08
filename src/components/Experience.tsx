@@ -7,13 +7,13 @@ export default function Experience() {
     <section id="experience" className="relative mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32">
       <SectionHeading
         index="02"
-        label="Flight log"
+        label="Experience"
         title={
           <>
-            Where I&apos;ve <span className="text-primary">landed</span>.
+            Professional <span className="text-primary">experience</span>.
           </>
         }
-        description="Production systems, real users and the decisions behind them. Open a case file for the full story."
+        description="Production systems, real users and the engineering decisions behind them. Open any role for the full details."
       />
       <Timeline experiences={experiences} />
     </section>

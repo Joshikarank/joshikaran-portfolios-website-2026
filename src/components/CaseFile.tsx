@@ -96,13 +96,13 @@ export default function CaseFile({ exp, sections }: { exp: Experience; sections:
           className="group inline-flex items-center gap-2 rounded-full border border-glass-border bg-glass px-4 py-2 text-sm backdrop-blur-xl transition-colors hover:border-primary/50 hover:text-primary"
         >
           <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
-          Flight log
+          Back to experience
         </Link>
       </Reveal>
 
       <header className="mt-10 sm:mt-14">
         <Reveal>
-          <p className="hud text-primary">Case file · {exp.current ? "Active mission" : "Archived mission"}</p>
+          <p className="hud text-primary">Experience · {exp.current ? "Current role" : "Previous role"}</p>
           <h1 className="mt-4 font-display text-[clamp(2.4rem,8vw,5rem)] font-bold leading-[0.95] tracking-[-0.04em]">
             <ScrambleText text={exp.company} duration={900} />
           </h1>
@@ -136,7 +136,7 @@ export default function CaseFile({ exp, sections }: { exp: Experience; sections:
             className="group glass flex items-center justify-between gap-4 rounded-3xl p-6 transition-colors hover:border-primary/50 sm:p-8"
           >
             <span>
-              <span className="hud text-muted-foreground">Next case file</span>
+              <span className="hud text-muted-foreground">Next role</span>
               <span className="mt-2 block font-display text-2xl font-semibold tracking-tight transition-colors group-hover:text-primary sm:text-3xl">
                 {next.company}
               </span>

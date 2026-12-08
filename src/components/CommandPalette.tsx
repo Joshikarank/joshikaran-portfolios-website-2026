@@ -36,7 +36,7 @@ export default function CommandPalette() {
     };
     return [
       ...navLinks.map((l) => ({ id: l.id, label: l.label, hint: "Jump to section", group: "Navigate", icon: Hash, run: go(`/#${l.id}`) })),
-      ...experiences.map((e) => ({ id: e.slug, label: e.company, hint: e.title, group: "Case files", icon: Briefcase, run: go(`/${e.slug}`) })),
+      ...experiences.map((e) => ({ id: e.slug, label: e.company, hint: e.title, group: "Experience", icon: Briefcase, run: go(`/${e.slug}`) })),
       {
         id: "theme", label: "Toggle theme", hint: "Light / dark", group: "Actions", icon: Moon,
         run: () => {
@@ -128,13 +128,13 @@ export default function CommandPalette() {
                   setQ(e.target.value);
                   setSel(0);
                 }}
-                placeholder="Search the transmission…"
+                placeholder="Search pages and actions…"
                 className="h-14 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
               />
               <kbd className="hud rounded border border-border px-1.5 py-0.5 text-[0.55rem] text-muted-foreground">Esc</kbd>
             </div>
             <ul className="max-h-[50vh] overflow-y-auto p-2">
-              {filtered.length === 0 && <li className="px-3 py-8 text-center text-sm text-muted-foreground">No signal found.</li>}
+              {filtered.length === 0 && <li className="px-3 py-8 text-center text-sm text-muted-foreground">No results found.</li>}
               {filtered.map((item, i) => {
                 const header = item.group !== lastGroup ? item.group : null;
                 lastGroup = item.group;

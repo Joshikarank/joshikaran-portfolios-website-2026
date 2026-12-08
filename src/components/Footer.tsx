@@ -10,7 +10,7 @@ export default function Footer() {
       <div className="mx-auto max-w-6xl px-5 pt-14 sm:px-8">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="hud text-primary">End of transmission</p>
+            <p className="hud text-primary">Thanks for visiting</p>
             <p className="mt-3 max-w-sm text-sm text-muted-foreground">
               Designed &amp; engineered by {profile.name}. Built with Next.js, Tailwind and Framer Motion.
             </p>
@@ -35,7 +35,7 @@ export default function Footer() {
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
               className="flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground"
             >
-              Back to orbit <ArrowUp className="h-3.5 w-3.5" />
+              Back to top <ArrowUp className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>

@@ -19,7 +19,7 @@ export default function About() {
         label="About"
         title={
           <>
-            Engineering systems that <span className="text-primary">don&apos;t blink</span> under load.
+            Building systems that stay <span className="text-primary">reliable</span> under load.
           </>
         }
       />
@@ -27,7 +27,7 @@ export default function About() {
       <div className="grid gap-4 md:grid-cols-6 md:gap-5">
         <Reveal className="md:col-span-4">
           <Spotlight className="h-full p-7 sm:p-9">
-            <p className="hud text-primary">Transmission · Bio</p>
+            <p className="hud text-primary">Profile</p>
             <p className="mt-5 text-lg leading-relaxed text-foreground/85 sm:text-xl sm:leading-relaxed">{profile.bio}</p>
           </Spotlight>
         </Reveal>
@@ -51,7 +51,7 @@ export default function About() {
             <div className="flex items-center gap-3 rounded-2xl border border-primary/25 bg-primary/10 p-3.5">
               <Radio className="h-5 w-5 shrink-0 text-primary" />
               <p className="text-sm leading-snug">
-                <span className="font-semibold">Receiving offers</span>
+                <span className="font-semibold">Open to opportunities</span>
                 <span className="block text-xs text-muted-foreground">Backend · AI · Full-stack roles</span>
               </p>
             </div>

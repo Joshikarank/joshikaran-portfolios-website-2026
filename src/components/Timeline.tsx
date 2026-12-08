@@ -24,7 +24,7 @@ export default function Timeline({ experiences }: { experiences: Experience[] })
       />
 
       <ol className="space-y-12 md:space-y-16">
-        {experiences.map((exp, i) => (
+        {experiences.map((exp) => (
           <li key={exp.slug} className="relative grid gap-4 pl-10 md:grid-cols-[28%_1fr] md:gap-0 md:pl-0">
             {/* node */}
             <span className="absolute left-0 top-1.5 flex h-[23px] w-[23px] items-center justify-center md:left-[28%]" aria-hidden>
@@ -36,7 +36,7 @@ export default function Timeline({ experiences }: { experiences: Experience[] })
 
             {/* meta column */}
             <Reveal className="md:pr-12 md:text-right">
-              <p className="hud text-primary">{exp.current ? "● Active mission" : `Mission 0${experiences.length - i}`}</p>
+              <p className="hud text-primary">{exp.current ? "● Current role" : "Previous role"}</p>
               <p className="mt-2 flex items-center gap-1.5 font-mono text-sm text-foreground/80 md:justify-end">
                 <Calendar className="h-3.5 w-3.5 text-muted-foreground" /> {exp.dates}
               </p>
@@ -56,7 +56,7 @@ export default function Timeline({ experiences }: { experiences: Experience[] })
                     href={`/${exp.slug}`}
                     className="group/btn inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary transition-all hover:bg-primary hover:text-primary-foreground"
                   >
-                    Case file
+                    View details
                     <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
                   </Link>
                 </div>
