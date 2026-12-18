@@ -1,0 +1,12 @@
+# A server blade. Stacked = monolith, exploded on scroll = microservices.
+_slots = [box(0.05, 0.9, 0.4, at=(-0.9 + i * 0.12, 0, 0.15)) for i in range(8)]
+blade = box(2.4, 1.4, 0.22, z0=0)
+  | bevel(vertical, 0.08, segs=3)
+  | cut(_slots)
+leds = [box(0.04, 0.04, 0.06, at=(1.0, -0.5 + i * 0.12, 0.22)) for i in range(4)] | union()
+
+# Service labels that fade in once the monolith splits apart.
+lbl_api = text3d("API", height=0.16, depth=0.03)
+lbl_core = text3d("CORE", height=0.16, depth=0.03)
+lbl_ai = text3d("AI", height=0.16, depth=0.03)
+lbl_search = text3d("SEARCH", height=0.16, depth=0.03)

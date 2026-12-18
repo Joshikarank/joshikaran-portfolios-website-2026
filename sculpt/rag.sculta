@@ -1,0 +1,3 @@
+# RAGSTRUCT: loose document sheets condensing into structured blocks
+sheet = box(1.3, 0.95, 0.03, z0=0) | bevel(vertical, 0.04, segs=2)
+block = box(1.2, 0.3, 0.16, z0=0) | bevel(all, 0.025, segs=2)

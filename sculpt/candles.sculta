@@ -1,0 +1,9 @@
+# Crypto simulator: candlestick chart
+def h(i) = 0.25 + 0.55 * rand(i, 7)
+def y0(i) = 0.15 * i + 0.3 * sin(i * 0.9)
+candles_up = [box(0.16, 0.16, h(i), at=(-0.9 + i * 0.26, 0, y0(i) + h(i) / 2)) for i in [0, 2, 3, 5, 7]]
+  | union()
+  | add([cyl(0.018, h(i) + 0.3, at=(-0.9 + i * 0.26, 0, y0(i) + h(i) / 2)) for i in [0, 2, 3, 5, 7]])
+candles_down = [box(0.16, 0.16, h(i), at=(-0.9 + i * 0.26, 0, y0(i) + h(i) / 2)) for i in [1, 4, 6]]
+  | union()
+  | add([cyl(0.018, h(i) + 0.3, at=(-0.9 + i * 0.26, 0, y0(i) + h(i) / 2)) for i in [1, 4, 6]])

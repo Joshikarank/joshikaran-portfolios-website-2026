@@ -1,0 +1,46 @@
+# CAD simulation gearbox: a 2-cylinder engine driving a 4-speed constant-mesh gearbox.
+# Every pair shares one centre distance: module m, tooth sums of 36 (input 14:22,
+# 1st 12:24, 2nd 15:21, 3rd 18:18, 4th 21:15), so all gears truly mesh.
+# Gears are modelled once at the origin (axis Z) and reused; the scene lays them out
+# along the shafts and turns each one at its own kinematic speed.
+m = 0.06
+def ring(n, r) = [(r * cos(2 * pi * i / n), r * sin(2 * pi * i / n), 0) for i in range(n)]
+
+g12 = gear(12, module=m, h=0.16, bore=0.05) | add(pipe(0.12, 0.05, 0.22))
+g14 = gear(14, module=m, h=0.16, bore=0.05) | add(pipe(0.13, 0.05, 0.22))
+g15 = gear(15, module=m, h=0.16, bore=0.05) | add(pipe(0.13, 0.05, 0.22))
+g18 = gear(18, module=m, h=0.16, bore=0.05) | cut(cyl(0.06, 1), at=ring(5, 0.31)) | add(pipe(0.15, 0.05, 0.22))
+g21 = gear(21, module=m, h=0.16, bore=0.05) | cut(cyl(0.08, 1), at=ring(6, 0.37)) | add(pipe(0.16, 0.05, 0.22))
+g22 = gear(22, module=m, h=0.16, bore=0.05) | cut(cyl(0.085, 1), at=ring(6, 0.39)) | add(pipe(0.16, 0.05, 0.22))
+g24 = gear(24, module=m, h=0.16, bore=0.05) | cut(cyl(0.1, 1), at=ring(6, 0.43)) | add(pipe(0.17, 0.05, 0.22))
+
+# Shaft of unit length along X (the scene scales it to each shaft's length).
+shaft = cyl(0.05, 1.0, segs=24, axis=x)
+
+# Shift collar (synchro sleeve) with dog teeth on both faces.
+def dog(i, s) = box(0.035, 0.035, 0.03, at=(0.11 * cos(2 * pi * i / 8), 0.11 * sin(2 * pi * i / 8), s * 0.06))
+_dogs = [dog(i, 1) for i in range(8)] + [dog(i, -1) for i in range(8)]
+collar = union([pipe(0.14, 0.05, 0.1, segs=40)] + _dogs) | cut(torus(0.14, 0.018, segs=40, rings=8))
+
+# Engine: crankshaft (X axis) with two throws 180 degrees apart, pistons, rods, block.
+def throw(x0, s) = [box(0.03, 0.12, 0.24, at=(x0 - 0.06, 0, s * 0.05)), box(0.03, 0.12, 0.24, at=(x0 + 0.06, 0, s * 0.05)), cyl(0.035, 0.12, segs=20, axis=x, at=(x0, 0, s * 0.11))]
+crank = union([cyl(0.045, 0.9, segs=24, axis=x)] + throw(-0.2, 1) + throw(0.2, -1))
+piston = cyl(0.1, 0.14, segs=40, z0=0) | cut(torus(0.1, 0.008, segs=40, rings=6), at=[(0, 0, 0.1), (0, 0, 0.12)])
+rod = union([box(0.03, 0.05, 0.34, z0=0), cyl(0.05, 0.04, segs=20, axis=x), cyl(0.032, 0.04, segs=16, axis=x, at=(0, 0, 0.34))])
+block = box(0.64, 0.36, 0.44, at=(0, 0, 0.4)) | bevel(vertical, 0.04, segs=2) | cut(cyl(0.104, 1), at=[(-0.2, 0, 0.4), (0.2, 0, 0.4)])
+plugs = union([cyl(0.022, 0.08, segs=12, at=(-0.2, 0, 0.66)), cyl(0.022, 0.08, segs=12, at=(0.2, 0, 0.66))])
+
+# Flywheel with a starter ring gear.
+fly = gear(56, module=0.016, h=0.05, bore=0.05) | cut(cyl(0.07, 1), at=ring(6, 0.27)) | add(pipe(0.12, 0.05, 0.12))
+
+# Gearbox end plates (bores for the main shaft and the countershaft below it).
+plate = box(0.04, 0.5, 1.75, at=(0, 0, -0.475)) | bevel(sharp, 0.015) | cut(cyl(0.06, 1, axis=x), at=[(0, 0, 0), (0, 0, -1.08)])
+
+# Output wheel: tyre, rim with five windows, hub.
+wheel = union([torus(0.34, 0.085, segs=48, rings=16), cyl(0.27, 0.09, segs=48) | cut(cyl(0.07, 1), at=ring(5, 0.17)), pipe(0.09, 0.05, 0.14)])
+
+# Base slab the assembly stands on.
+base = box(4.2, 1.5, 0.05, at=(0, 0, 0)) | bevel(vertical, 0.2, segs=4)
+
+# Bright stripe across the wheel's side faces, so its rotation is easy to follow.
+wheel_mark = union([box(0.4, 0.06, 0.02, at=(0.22, 0, 0.1)), box(0.4, 0.06, 0.02, at=(0.22, 0, -0.1)), box(0.06, 0.05, 0.19, at=(0.385, 0, 0))])

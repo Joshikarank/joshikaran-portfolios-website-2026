@@ -1,0 +1,2 @@
+jk = text3d("JK", height=0.9, depth=0.22)
+hello = text3d("HELLO", height=0.6, depth=0.18)

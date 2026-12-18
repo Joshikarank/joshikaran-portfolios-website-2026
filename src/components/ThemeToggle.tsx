@@ -1,90 +1,75 @@
 "use client";
 
-import { useEffect, useState, type MouseEvent } from "react";
 import { motion } from "framer-motion";
+import { useThemeValue, type Theme } from "@/lib/client";
 import { cn } from "@/lib/utils";
 
-type Theme = "light" | "dark";
-
+/** Switch theme; with View Transitions the new theme grows as a circle from `origin`. */
 export function applyTheme(next: Theme, origin?: { x: number; y: number }) {
   const root = document.documentElement;
   const commit = () => {
     root.classList.toggle("dark", next === "dark");
-    localStorage.setItem("theme", next);
+    try {
+      sessionStorage.setItem("theme", next);
+    } catch {}
   };
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // View Transitions API → circular reveal expanding from the click point.
   const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
-  if (!doc.startViewTransition || reduce) {
-    commit();
-    return;
-  }
+  if (!doc.startViewTransition || reduce) return commit();
+
   const x = origin?.x ?? window.innerWidth - 40;
   const y = origin?.y ?? 40;
   const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-  const vt = doc.startViewTransition(commit);
-  vt.ready.then(() => {
+  doc.startViewTransition(commit).ready.then(() => {
     root.animate(
       { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-      { duration: 650, easing: "cubic-bezier(0.7, 0, 0.3, 1)", pseudoElement: "::view-transition-new(root)" }
+      { duration: 750, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(root)" }
     );
   });
 }
 
-export function useTheme() {
-  const [theme, setTheme] = useState<Theme>("dark");
-  useEffect(() => {
-    // Re-assert the saved theme: Next can re-render <html> (e.g. on 404s) and drop the class
-    // the inline head script added.
-    const saved = localStorage.getItem("theme");
-    document.documentElement.classList.toggle("dark", saved !== "light");
-    const sync = () => setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
-    sync();
-    const mo = new MutationObserver(sync);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => mo.disconnect();
-  }, []);
-  return theme;
-}
-
-/** Eclipse-style switch: a red planet slides across the track; a moon shadow eclipses it in dark mode. */
+/** Sun ↔ moon morph: the moon's bite slides in while the rays retract. */
 export default function ThemeToggle({ className }: { className?: string }) {
-  const theme = useTheme();
+  const theme = useThemeValue();
   const dark = theme === "dark";
-
-  const toggle = (e: MouseEvent<HTMLButtonElement>) => {
-    applyTheme(dark ? "light" : "dark", { x: e.clientX, y: e.clientY });
-  };
+  const spring = { type: "spring", stiffness: 260, damping: 22 } as const;
 
   return (
     <button
       type="button"
-      onClick={toggle}
-      role="switch"
-      aria-checked={dark}
-      aria-label={`Switch to ${dark ? "light" : "dark"} mode`}
+      aria-label={`Switch to ${dark ? "light" : "dark"} theme`}
+      data-cursor={dark ? "Light" : "Dark"}
+      onClick={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        applyTheme(dark ? "light" : "dark", { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      }}
       className={cn(
-        "relative flex h-9 w-16 shrink-0 items-center rounded-full border border-glass-border bg-glass px-1 backdrop-blur-xl transition-colors hover:border-primary/40",
+        "relative flex h-10 w-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-foreground/5 active:scale-95",
         className
       )}
     >
-      <motion.span
-        layout
-        transition={{ type: "spring", stiffness: 500, damping: 32 }}
-        className={cn("relative h-7 w-7 overflow-hidden rounded-full", dark ? "ml-auto" : "ml-0")}
-        style={{
-          background: "radial-gradient(circle at 35% 30%, #ff8a95, var(--primary) 55%, #7a0614)",
-          boxShadow: "0 0 18px var(--glow)",
-        }}
-      >
-        <motion.span
-          className="absolute inset-0 rounded-full bg-background"
+      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+        <mask id="moon-bite">
+          <rect width="24" height="24" fill="white" />
+          <motion.circle r="7" fill="black" initial={false} animate={{ cx: dark ? 17 : 30, cy: dark ? 7 : -6 }} transition={spring} />
+        </mask>
+        <motion.circle
+          cx="12"
+          cy="12"
+          fill="currentColor"
+          stroke="none"
+          mask="url(#moon-bite)"
           initial={false}
-          animate={{ x: dark ? "38%" : "120%", y: dark ? "-28%" : "-60%", scale: dark ? 0.95 : 0.6 }}
-          transition={{ type: "spring", stiffness: 260, damping: 26 }}
+          animate={{ r: dark ? 8 : 4.5 }}
+          transition={spring}
         />
-      </motion.span>
+        <motion.g initial={false} animate={{ opacity: dark ? 0 : 1, rotate: dark ? -90 : 0, scale: dark ? 0.4 : 1 }} transition={spring} style={{ originX: "50%", originY: "50%" }}>
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+            <line key={a} x1="12" y1="2.5" x2="12" y2="4.5" transform={`rotate(${a} 12 12)`} />
+          ))}
+        </motion.g>
+      </svg>
     </button>
   );
 }

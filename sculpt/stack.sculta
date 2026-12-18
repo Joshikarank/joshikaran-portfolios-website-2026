@@ -1,0 +1,52 @@
+# Hero sculpture — a full-stack + AI pipeline as physical parts:
+# a browser window (UI), a hexagonal API hub, a database stack and a small
+# neural network. Each part is modelled at the origin; the scene lays them out
+# and draws the pipes and data packets between them.
+
+# ── UI: a browser window, built as a device ──
+# Drawn in XY facing +Z (the scene stands it upright). The page parts that animate
+# (button, cards, text lines, loading bar, cursor) are separate unit-sized parts
+# with their origin where they scale from, so the scene can place and animate them.
+win = box(2.0, 1.4, 0.16, z0=-0.08) | bevel(vertical, 0.1, segs=4)
+win_screen = box(1.86, 1.1, 0.01, at=(0, -0.08, 0.08)) | bevel(vertical, 0.04, segs=3)
+win_dots = union([cyl(0.035, 0.03, segs=24, at=(-0.86 + i * 0.11, 0.625, 0.085)) for i in range(3)])
+win_tab = box(0.5, 0.1, 0.02, at=(-0.31, 0.625, 0.085)) | bevel(vertical, 0.03, segs=3)
+win_fav = cyl(0.024, 0.02, segs=20, at=(-0.5, 0.625, 0.1))
+_addr = box(1.62, 0.075, 0.02, at=(0.07, 0.515, 0.085)) | bevel(vertical, 0.035, segs=3)
+_nav = box(1.76, 0.05, 0.012, at=(0, 0.375, 0.09)) | bevel(vertical, 0.02, segs=2)
+_logo = cyl(0.03, 0.015, segs=20, at=(-0.82, 0.375, 0.1))
+_menu = [box(0.12, 0.022, 0.012, at=(0.38 + i * 0.16, 0.375, 0.1)) for i in range(3)]
+_hero = box(1.0, 0.38, 0.012, at=(-0.39, 0.12, 0.09)) | bevel(vertical, 0.04, segs=3)
+win_page = union([_addr, _nav, _logo, _hero] + _menu)
+# Padlock: body + shackle.
+win_lock = union([box(0.042, 0.034, 0.02, at=(-0.68, 0.508, 0.1)), torus(0.016, 0.005, segs=20, rings=6, at=(-0.68, 0.528, 0.1))])
+win_btn = box(0.38, 0.12, 0.04, z0=0) | bevel(vertical, 0.055, segs=4)
+win_card = box(0.55, 0.36, 0.03, z0=0) | bevel(vertical, 0.04, segs=3)
+win_line = box(1.0, 0.04, 0.016, z0=0) | move(0.5, 0, 0)
+win_load = box(1.0, 0.014, 0.012, z0=0) | move(0.5, 0, 0)
+win_cursor = extrude2d([(0, 0), (0, -0.2), (0.048, -0.155), (0.083, -0.232), (0.112, -0.218), (0.078, -0.142), (0.14, -0.142)], z0=0, z1=0.025)
+
+# ── API: hexagonal hub with a bore ──
+api = cyl(0.46, 0.3, segs=6, z0=0) | bevel(top_rim, 0.04, segs=2) | cut(cyl(0.17, 1))
+api_ring = torus(0.62, 0.025, segs=6, rings=8, at=(0, 0, 0.15))
+
+# ── DB: three platters + glowing seams ──
+def disk(z) = cyl(0.5, 0.22, segs=48, z0=z)
+db = union([disk(0), disk(0.27), disk(0.54)])
+db_seams = union([torus(0.5, 0.022, segs=48, rings=8, at=(0, 0, 0.245)), torus(0.5, 0.022, segs=48, rings=8, at=(0, 0, 0.515))])
+
+# ── AI: a 3-4-2 neural network in the XZ plane ──
+def za(a) = (a - 1) * 0.45
+def zb(b) = (b - 1.5) * 0.4
+def zc(c) = (c - 0.5) * 0.45
+nn_nodes = union([sphere(0.11, segs=14, rings=10, at=(-0.8, 0, za(a))) for a in range(3)] + [sphere(0.11, segs=14, rings=10, at=(0, 0, zb(b))) for b in range(4)] + [sphere(0.11, segs=14, rings=10, at=(0.8, 0, zc(c))) for c in range(2)])
+nn_edges = union([tube([(-0.8, 0, za(i // 4)), (0, 0, zb(i % 4))], r=0.014) for i in range(12)] + [tube([(0, 0, zb(i // 2)), (0.8, 0, zc(i % 2))], r=0.014) for i in range(8)])
+
+# ── Labels + the data packet that travels the pipes ──
+lbl_ui = text3d("UI", height=0.16, depth=0.03)
+lbl_api = text3d("API", height=0.16, depth=0.03)
+lbl_db = text3d("DB", height=0.16, depth=0.03)
+# "AI/ML" — the built-in font has no "/", so the slash is a slanted bar.
+_slash = box(0.026, 0.2, 0.03, z0=0) | rot(0, 0, -22)
+lbl_ai = union([text3d("AI", height=0.16, depth=0.03) | move(-0.22, 0, 0), _slash, text3d("ML", height=0.16, depth=0.03) | move(0.24, 0, 0)])
+packet = icosphere(0.055, subdiv=1)

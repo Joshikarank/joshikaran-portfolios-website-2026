@@ -1,0 +1,14 @@
+# "Domain first" sculpture: two meshing gears (domain drives code), an orbit ring, a hex bolt, a faceted core.
+# Every part is modelled at the origin; the scene lays them out in three.js.
+m = 0.1
+def ring(n, r, z=0) = [(r * cos(2 * pi * i / n), r * sin(2 * pi * i / n), z) for i in range(n)]
+
+gear_big = gear(24, module=m, h=0.22, bore=0.22)
+  | cut(cyl(0.2, 1), at=ring(6, 0.72))
+  | add(pipe(0.34, 0.22, 0.34))
+gear_small = gear(12, module=m, h=0.22, bore=0.1)
+  | add(pipe(0.2, 0.1, 0.32))
+orbit = torus(1.0, 0.035, segs=128, rings=16)
+_head = cyl(0.22, 0.14, segs=6, z0=0) | bevel(top_rim, 0.02)
+bolt = _head | add(thread(0.09, 0.12, 0.05, 8) | align_z0(0.12))
+core = icosphere(0.36, subdiv=1)

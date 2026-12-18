@@ -34,3 +34,15 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## 3D models
+
+Every 3D object on the site is real, watertight geometry generated with [Sculta](https://www.npmjs.com/package/sculta-3d).
+The source scripts live in `sculpt/*.sculta`; rebuild the `.glb` files in `public/models/` with:
+
+```bash
+npm run models
+```
+
+All scenes render through a single fixed WebGL canvas (`src/components/three/Stage.tsx`) using drei `<View>`s,
+so the page holds one GL context no matter how many 3D slots it has.

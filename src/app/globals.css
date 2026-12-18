@@ -4,13 +4,21 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Palette — "Graphite & Volt"
+ * A calm graphite / warm-cloud base, one electric accent (Volt) and a quiet
+ * secondary (Ultraviolet). Volt is used as a FILL in both themes; text that
+ * needs the accent uses --volt-ink, which is darkened in light mode for contrast.
+ */
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-unbounded);
-  --font-heading: var(--font-unbounded);
+  --font-display: var(--font-bricolage);
+  --font-heading: var(--font-bricolage);
+  --font-serif: var(--font-instrument);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -27,7 +35,12 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --color-signal: var(--signal);
+  --color-volt: var(--volt);
+  --color-volt-ink: var(--volt-ink);
+  --color-violet: var(--violet);
+  --color-ember: var(--ember);
+  --color-elevated: var(--elevated);
+  --color-line: var(--line);
   --color-glass: var(--glass-bg);
   --color-glass-border: var(--glass-border);
   --radius-sm: calc(var(--radius) * 0.6);
@@ -38,77 +51,80 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  --animate-shimmer: shimmer 1.8s linear infinite;
-  --animate-spin-slow: spin 40s linear infinite;
-  --animate-spin-slower: spin 70s linear infinite;
-  --animate-pulse-ring: pulse-ring 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
-  --animate-marquee: marquee 38s linear infinite;
-  --animate-float: float 7s ease-in-out infinite;
-  --animate-scan: scan 6s linear infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-marquee-rev: marquee 40s linear infinite reverse;
+  --animate-spin-slow: spin 18s linear infinite;
+  --animate-blink: blink 1.4s steps(2, start) infinite;
 }
 
-/* ───────────────────────── Light — "white room" ───────────────────────── */
+/* ───────────── Light — warm cloud ───────────── */
 :root {
-  --background: #f8f5f4;
-  --foreground: #0d0a0b;
-  --card: #ffffff;
-  --card-foreground: #0d0a0b;
-  --popover: #ffffff;
-  --popover-foreground: #0d0a0b;
-  --primary: #dc0f2a;
-  --primary-foreground: #ffffff;
-  --secondary: #f1e9e8;
-  --secondary-foreground: #0d0a0b;
-  --muted: #efe8e6;
-  --muted-foreground: #5f5557;
-  --accent: #dc0f2a;
+  --background: #f2f0ea;
+  --foreground: #0f0f12;
+  --card: #fbfaf7;
+  --card-foreground: #0f0f12;
+  --elevated: #ffffff;
+  --popover: #fbfaf7;
+  --popover-foreground: #0f0f12;
+  --primary: #c8f03c;
+  --primary-foreground: #0f0f12;
+  --secondary: #e7e4dc;
+  --secondary-foreground: #0f0f12;
+  --muted: #e9e6de;
+  --muted-foreground: #5f5d66;
+  --accent: #5b45f0;
   --accent-foreground: #ffffff;
-  --destructive: #a50a1d;
-  --border: #e4dad8;
-  --input: #ece4e2;
-  --ring: #dc0f2a;
-  --signal: #dc0f2a;
-  --radius: 0.75rem;
+  --destructive: #d23b1f;
+  --border: #dcd8cd;
+  --line: rgba(15, 15, 18, 0.1);
+  --input: #e4e1d8;
+  --ring: #5b45f0;
+  --radius: 0.9rem;
 
-  --glass-bg: rgba(255, 255, 255, 0.58);
-  --glass-strong: rgba(255, 255, 255, 0.82);
-  --glass-border: rgba(13, 10, 11, 0.08);
-  --glass-highlight: rgba(255, 255, 255, 0.9);
-  --glow: rgba(220, 15, 42, 0.22);
-  --grid-line: rgba(13, 10, 11, 0.05);
-  --shadow-color: 350 40% 30%;
+  --volt: #c8f03c;
+  --volt-ink: #4b6600;
+  --violet: #5b45f0;
+  --ember: #e2582a;
+
+  --glass-bg: rgba(251, 250, 247, 0.62);
+  --glass-border: rgba(15, 15, 18, 0.08);
+  --glow: rgba(91, 69, 240, 0.18);
+  --grain-opacity: 0.05;
   color-scheme: light;
 }
 
-/* ───────────────────────── Dark — "deep void" ───────────────────────── */
+/* ───────────── Dark — graphite ───────────── */
 .dark {
-  --background: #050304;
-  --foreground: #f6f0ef;
-  --card: #0d090a;
-  --card-foreground: #f6f0ef;
-  --popover: #0d090a;
-  --popover-foreground: #f6f0ef;
-  --primary: #ff2b40;
-  --primary-foreground: #ffffff;
-  --secondary: #1a1213;
-  --secondary-foreground: #f6f0ef;
-  --muted: #161011;
-  --muted-foreground: #a3999a;
-  --accent: #ff2b40;
-  --accent-foreground: #ffffff;
-  --destructive: #ff5a67;
-  --border: #2a1e20;
-  --input: #1d1415;
-  --ring: #ff2b40;
-  --signal: #ff2b40;
+  --background: #09090b;
+  --foreground: #eeece6;
+  --card: #111114;
+  --card-foreground: #eeece6;
+  --elevated: #17171b;
+  --popover: #111114;
+  --popover-foreground: #eeece6;
+  --primary: #c8f03c;
+  --primary-foreground: #0a0b05;
+  --secondary: #18181c;
+  --secondary-foreground: #eeece6;
+  --muted: #16161a;
+  --muted-foreground: #8e8c95;
+  --accent: #8b7bff;
+  --accent-foreground: #0a0a0c;
+  --destructive: #ff6b4a;
+  --border: #24242a;
+  --line: rgba(255, 255, 255, 0.08);
+  --input: #1d1d22;
+  --ring: #c8f03c;
 
-  --glass-bg: rgba(22, 12, 14, 0.42);
-  --glass-strong: rgba(16, 9, 11, 0.78);
+  --volt: #c8f03c;
+  --volt-ink: #c8f03c;
+  --violet: #8b7bff;
+  --ember: #ff7a45;
+
+  --glass-bg: rgba(17, 17, 20, 0.6);
   --glass-border: rgba(255, 255, 255, 0.07);
-  --glass-highlight: rgba(255, 255, 255, 0.06);
-  --glow: rgba(255, 43, 64, 0.35);
-  --grid-line: rgba(255, 255, 255, 0.035);
-  --shadow-color: 355 80% 4%;
+  --glow: rgba(200, 240, 60, 0.18);
+  --grain-opacity: 0.07;
   color-scheme: dark;
 }
 
@@ -118,181 +134,124 @@
   }
   html {
     @apply font-sans;
-    scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
     -webkit-tap-highlight-color: transparent;
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv11";
     overflow-x: clip;
-    text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: var(--primary);
-    color: var(--primary-foreground);
+    background: var(--volt);
+    color: #0a0b05;
   }
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 3px;
   }
-}
-
-/* ───────────────────────── Keyframes ───────────────────────── */
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-@keyframes pulse-ring {
-  0% { transform: scale(0.8); opacity: 0.9; }
-  100% { transform: scale(2.4); opacity: 0; }
-}
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-@keyframes scan {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(400%); }
-}
-@keyframes blink {
-  50% { opacity: 0; }
-}
-
-/* ───────────────────────── Utilities ───────────────────────── */
-@utility glass {
-  position: relative;
-  background:
-    linear-gradient(180deg, var(--glass-highlight), transparent 40%),
-    var(--glass-bg);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    0 1px 0 0 var(--glass-highlight) inset,
-    0 20px 50px -24px hsl(var(--shadow-color) / 0.35);
-}
-
-@utility glass-strong {
-  background: var(--glass-strong);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  border: 1px solid var(--glass-border);
-}
-
-/* Gradient hairline border that lights up toward the cursor (needs --mx/--my). */
-@utility spotlight-border {
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    padding: 1px;
-    border-radius: inherit;
-    background: radial-gradient(
-      420px circle at var(--mx, 50%) var(--my, 0%),
-      var(--primary),
-      transparent 45%
-    );
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: var(--spot-opacity, 0);
-    transition: opacity 0.4s ease;
-    pointer-events: none;
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 }
 
-@utility shimmer {
-  background: linear-gradient(
-    100deg,
-    color-mix(in oklab, var(--muted) 100%, transparent) 30%,
-    color-mix(in oklab, var(--primary) 14%, var(--muted)) 50%,
-    color-mix(in oklab, var(--muted) 100%, transparent) 70%
-  );
-  background-size: 200% 100%;
-  animation: var(--animate-shimmer);
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
 }
 
-@utility text-signal {
-  background: linear-gradient(100deg, var(--foreground) 10%, var(--primary) 55%, var(--foreground) 95%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Small mono caption used for section indices, meta and labels. */
+@utility label {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
-
-@utility text-outline {
-  color: transparent;
-  -webkit-text-stroke: 1px color-mix(in oklab, var(--foreground) 22%, transparent);
-}
-
+/* Kept for the parked AI chat. */
 @utility hud {
-  font-family: var(--font-geist-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.28em;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-@utility bg-grid {
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 56px 56px;
+@utility glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+@utility glass-strong {
+  background: color-mix(in oklab, var(--card) 88%, transparent);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
 }
 
-@utility mask-fade-y {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
+/* Big outlined display type. */
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in oklab, var(--foreground) 45%, transparent);
+}
+
+@utility bg-dots {
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 @utility mask-fade-x {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+@utility mask-fade-b {
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
 }
 
-@utility caret {
-  animation: blink 1s step-end infinite;
-}
-
-/* Film grain to keep gradients from banding and add texture. */
+/* Film grain over everything — gives the flat colours some material texture. */
 .grain::after {
   content: "";
   position: fixed;
   inset: -50%;
-  z-index: 60;
+  z-index: 90;
   pointer-events: none;
-  opacity: 0.045;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.dark .grain::after { opacity: 0.07; }
 
-/* Theme switch: circular reveal via View Transitions API. */
+/* Theme switch: ThemeToggle animates ::view-transition-new(root) as a growing circle. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-::view-transition-new(root) {
-  z-index: 9999;
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
 }
-
-/* Intro overlay is skipped on repeat visits (flag set by the inline head script). */
-html[data-uplink] #boot { display: none; }
-
-/* Custom scrollbar */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--primary) 45%, transparent) transparent;
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
   }
 }

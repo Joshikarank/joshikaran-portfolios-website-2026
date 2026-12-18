@@ -6,11 +6,14 @@ export type Project = {
   tech: string[];
   github: string;
   liveUrl?: string;
+  /** Which Sculta-built 3D scene represents the project. */
+  model: "candles" | "pcb" | "rag" | "monogram";
 };
 
 export const projects: Project[] = [
   {
     title: "AI Crypto Trading Simulator",
+    model: "candles",
     kind: "AI · Fintech · MVP",
     metric: { value: "78%", label: "XGBoost accuracy on 2M+ points" },
     description:
@@ -20,6 +23,7 @@ export const projects: Project[] = [
   },
   {
     title: "PCB Defect Detection",
+    model: "pcb",
     kind: "Computer Vision",
     metric: { value: "95%", label: "accuracy · 6 defect classes" },
     description:
@@ -29,6 +33,7 @@ export const projects: Project[] = [
   },
   {
     title: "RAGSTRUCT",
+    model: "rag",
     kind: "LLM Infrastructure",
     metric: { value: "−60%", label: "token usage" },
     description:
@@ -38,11 +43,12 @@ export const projects: Project[] = [
   },
   {
     title: "This Portfolio",
+    model: "monogram",
     kind: "Web · Design engineering",
     metric: { value: "Live", label: "deployed on Vercel" },
     description:
-      "The site you're on — Next.js, Tailwind and Framer Motion, built fast with an LLM-assisted workflow while I stayed in control of the architecture.",
-    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion", "Vercel"],
+      "The site you're on — Next.js, React Three Fiber and Framer Motion. Every 3D object is modelled as watertight geometry in Sculta (a Rust CAD engine) and rendered live through a single shared WebGL canvas. Built with Claude Code as my pair, with me owning the design and architecture.",
+    tech: ["Next.js", "Three.js", "R3F", "Sculta", "Claude Code"],
     github: "https://github.com/",
     liveUrl: "/",
   },

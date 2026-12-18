@@ -1,59 +1,39 @@
 "use client";
 
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowUp } from "lucide-react";
-import { GithubIcon, LinkedinIcon } from "@/components/BrandIcons";
 import { profile } from "@/lib/data";
+import { scrollToTop } from "@/components/motion";
 
 export default function Footer() {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["60%", "0%"]);
+
   return (
-    <footer className="relative mt-12 overflow-hidden border-t border-border/60">
-      <div className="mx-auto max-w-6xl px-5 pt-14 sm:px-8">
-        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="hud text-primary">Thanks for visiting</p>
-            <p className="mt-3 max-w-sm text-sm text-muted-foreground">
-              Designed &amp; engineered by {profile.name}. Built with Next.js, Tailwind and Framer Motion.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            {[
-              { href: profile.github, label: "GitHub", Icon: GithubIcon },
-              { href: profile.linkedin, label: "LinkedIn", Icon: LinkedinIcon },
-            ].map(({ href, label, Icon }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={label}
-                className="glass flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:text-primary"
-              >
-                <Icon className="h-4 w-4" />
-              </a>
-            ))}
-            <button
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground"
-            >
-              Back to top <ArrowUp className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
+    <footer ref={ref} className="relative overflow-hidden border-t border-line">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 pt-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <p className="label text-muted-foreground">
+          © {new Date().getFullYear()} {profile.name} · 3D modelled in Sculta, rendered with three.js
+        </p>
+        <button
+          onClick={scrollToTop}
+          className="label group flex items-center gap-2 self-start text-muted-foreground transition-colors hover:text-foreground sm:self-auto"
+        >
+          Back to top
+          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-line transition-transform duration-300 group-hover:-translate-y-1">
+            <ArrowUp className="h-4 w-4" />
+          </span>
+        </button>
       </div>
-
-      <div
+      <motion.p
+        style={{ y }}
         aria-hidden
-        className="pointer-events-none mt-10 select-none text-center font-display text-[11vw] font-bold leading-[0.8] tracking-[-0.06em] text-outline [mask-image:linear-gradient(to_bottom,#000_30%,transparent)]"
+        className="select-none whitespace-nowrap px-2 pt-6 text-center font-display text-[16.5vw] font-bold leading-[0.78] tracking-[-0.07em]"
       >
-        JOSHIKARAN
-      </div>
-
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-border/60 px-5 py-5 sm:flex-row sm:px-8">
-        <span className="hud text-[0.58rem] text-muted-foreground">© {new Date().getFullYear()} {profile.name}</span>
-        <span className="hud text-[0.58rem] text-muted-foreground">
-          Press <kbd className="rounded border border-border px-1">Ctrl</kbd> + <kbd className="rounded border border-border px-1">K</kbd> to navigate
-        </span>
-      </div>
+        <span className="bg-gradient-to-b from-foreground to-foreground/0 bg-clip-text text-transparent">JOSHIKARAN</span>
+      </motion.p>
     </footer>
   );
 }

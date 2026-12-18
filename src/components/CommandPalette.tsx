@@ -8,6 +8,7 @@ import { GithubIcon, LinkedinIcon } from "@/components/BrandIcons";
 import { experiences, navLinks, profile } from "@/lib/data";
 import { applyTheme } from "@/components/ThemeToggle";
 import { toast } from "@/components/Toaster";
+import { scrollToId } from "@/components/motion";
 
 type Item = { id: string; label: string; hint: string; group: string; icon: LucideIcon | typeof GithubIcon; run: () => void };
 
@@ -28,6 +29,8 @@ export default function CommandPalette() {
   const items = useMemo<Item[]>(() => {
     const go = (href: string) => () => {
       close();
+      const id = href.startsWith("/#") ? href.slice(2) : null;
+      if (id && window.location.pathname === "/" && scrollToId(id)) return;
       router.push(href);
     };
     const ext = (href: string) => () => {
@@ -120,7 +123,7 @@ export default function CommandPalette() {
             onKeyDown={onListKey}
           >
             <div className="flex items-center gap-3 border-b border-border/60 px-4">
-              <Search className="h-4 w-4 text-primary" />
+              <Search className="h-4 w-4 text-volt-ink" />
               <input
                 ref={inputRef}
                 value={q}
@@ -133,7 +136,7 @@ export default function CommandPalette() {
               />
               <kbd className="hud rounded border border-border px-1.5 py-0.5 text-[0.55rem] text-muted-foreground">Esc</kbd>
             </div>
-            <ul className="max-h-[50vh] overflow-y-auto p-2">
+            <ul data-lenis-prevent className="max-h-[50vh] overflow-y-auto p-2">
               {filtered.length === 0 && <li className="px-3 py-8 text-center text-sm text-muted-foreground">No results found.</li>}
               {filtered.map((item, i) => {
                 const header = item.group !== lastGroup ? item.group : null;
