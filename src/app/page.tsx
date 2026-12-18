@@ -1,4 +1,3 @@
-import { preload } from "react-dom";
 import { modelVersions } from "@/lib/models.gen";
 import Hero from "@/components/sections/Hero";
 import Approach from "@/components/sections/Approach";
@@ -11,12 +10,17 @@ import Projects from "@/components/sections/Projects";
 import Contact from "@/components/sections/Contact";
 
 export default function Home() {
-  // Start downloading the hero model with the HTML, not after the 3D canvas mounts.
-  // Matches three's FileLoader request (CORS mode, same-origin credentials) so the browser reuses it.
-  preload(`/models/stack.glb?v=${modelVersions.stack}`, { as: "fetch", crossOrigin: "anonymous" });
-
   return (
     <>
+      {/* Start downloading the hero model with the HTML, not after the 3D canvas mounts (desktop only:
+          phones get 2D). Matches three's FileLoader request (CORS mode) so the browser reuses it. */}
+      <link
+        rel="preload"
+        href={`/models/stack.glb?v=${modelVersions.stack}`}
+        as="fetch"
+        crossOrigin="anonymous"
+        media="(min-width: 768px)"
+      />
       <Hero />
       <Approach />
       <CadSim />

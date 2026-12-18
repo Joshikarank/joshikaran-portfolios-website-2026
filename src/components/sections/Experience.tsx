@@ -6,6 +6,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import Slot from "@/components/three/Slot";
 import { BladesScene } from "@/components/three/lazy";
+import { FlatBlades } from "@/components/flat/Flat";
 import { Reveal } from "@/components/motion";
 import SectionHead, { Serif } from "./SectionHead";
 import { experiences } from "@/lib/data";
@@ -31,7 +32,11 @@ export default function Experience() {
         <div className="lg:sticky lg:top-24 lg:h-[calc(100svh-8rem)]">
           <div className="relative h-[52vh] overflow-hidden rounded-[2rem] border border-line bg-card lg:h-full">
             <div aria-hidden className="absolute inset-0 bg-dots opacity-70" />
-            <Slot className="absolute inset-0" camera={{ position: [4.2, 3.4, 5.2], fov: 32 }}>
+            <Slot
+              className="absolute inset-0"
+              camera={{ position: [4.2, 3.4, 5.2], fov: 32 }}
+              fallback={<FlatBlades progress={scrollYProgress} />}
+            >
               <BladesScene progress={scrollYProgress} />
             </Slot>
             <div className="label absolute left-5 top-5 text-muted-foreground">system / architecture</div>

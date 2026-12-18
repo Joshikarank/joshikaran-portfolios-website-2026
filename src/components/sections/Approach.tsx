@@ -72,6 +72,7 @@ export default function Approach() {
             <Slot
               className="absolute inset-0"
               camera={{ position: [0, 0, 6.4], fov: 35 }}
+              phone
             >
               <GearsScene progress={scrollYProgress} />
             </Slot>

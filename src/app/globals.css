@@ -246,6 +246,60 @@ html.lenis body {
   overflow: clip;
 }
 
+/* 2D stand-ins for the 3D scenes on phones (components/flat). */
+.flat-flow {
+  stroke-dasharray: 6 10;
+  animation: flat-dash 1s linear infinite;
+}
+@keyframes flat-dash {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+.flat-pulse {
+  animation: flat-pulse 2.4s ease-in-out infinite;
+}
+@keyframes flat-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+.flat-blink {
+  animation: flat-blink 1.6s ease-in-out infinite;
+}
+@keyframes flat-blink {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.flat-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flat-ring 1.8s ease-out infinite;
+}
+@keyframes flat-ring {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+.flat-piston {
+  animation: flat-piston 0.7s ease-in-out infinite alternate;
+}
+@keyframes flat-piston {
+  to {
+    transform: translateY(-12px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

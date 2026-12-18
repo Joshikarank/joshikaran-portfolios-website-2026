@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Power, Volume2, VolumeX } from "lucide-react";
 import Slot from "@/components/three/Slot";
 import { GearboxScene } from "@/components/three/lazy";
+import { FlatGearbox } from "@/components/flat/Flat";
 import { Reveal } from "@/components/motion";
 import SectionHead, { Serif } from "./SectionHead";
 import { cadSim } from "@/lib/data";
@@ -247,7 +248,7 @@ function Playground() {
   return (
     <div
       ref={box}
-      className="relative order-first flex flex-col lg:order-none"
+      className="relative order-first hidden flex-col md:flex lg:order-none"
       onPointerEnter={() => (hovered.current = true)}
       onPointerLeave={() => {
         hovered.current = false;
@@ -512,6 +513,17 @@ export default function CadSim() {
             </div>
           </div>
           <Playground />
+          {/* Phones: no mini-game, a 2D section of the gearbox instead. */}
+          <div className="order-first border-b border-line p-5 md:hidden">
+            <p className="label text-muted-foreground">2-cyl · 4-speed · constant mesh</p>
+            <div className="mt-3 aspect-[360/190] w-full">
+              <FlatGearbox />
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+              The playable 3D gearbox runs on larger screens: open this page on a laptop or tablet to start the engine and
+              drive it.
+            </p>
+          </div>
         </div>
         <p className="border-t border-line px-6 py-4 text-xs leading-relaxed text-muted-foreground sm:px-10">
           Every part is modelled in code with real tooth counts, so the ratios (3.14 · 2.20 · 1.57 · 1.12) come straight from

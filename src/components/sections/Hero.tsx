@@ -5,6 +5,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import Slot from "@/components/three/Slot";
 import { StackScene } from "@/components/three/lazy";
+import { FlatStack } from "@/components/flat/Flat";
 import { CountUp, EASE, Magnetic, MaskLines, scrollToId } from "@/components/motion";
 import { useIntroDone } from "@/components/Preloader";
 import { Serif } from "./SectionHead";
@@ -46,6 +47,7 @@ export default function Hero() {
       <Slot
         className="absolute inset-x-0 top-[8%] h-[42%] md:inset-y-0 md:left-auto md:right-0 md:top-[6%] md:h-[88%] md:w-[58%]"
         camera={{ position: [0, 0, 7.2], fov: 35 }}
+        fallback={<FlatStack />}
       >
         <StackScene progress={scrollYProgress} />
       </Slot>

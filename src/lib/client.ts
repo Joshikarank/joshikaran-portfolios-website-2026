@@ -35,6 +35,36 @@ export function useHydrated() {
   return useSyncExternalStore(noop, () => true, () => false);
 }
 
+/* ── Screen size: 3D runs only from tablet width up; phones get 2D stand-ins. ── */
+const WIDE = "(min-width: 768px)";
+function subscribeWide(cb: () => void) {
+  const mq = window.matchMedia(WIDE);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+export function useWideScreen() {
+  return useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
+}
+
+/* ── On phones the canvas mounts only once a scene that keeps its 3D there comes near. ── */
+let stageWanted = false;
+const stageListeners = new Set<() => void>();
+export function wantStage() {
+  if (stageWanted) return;
+  stageWanted = true;
+  stageListeners.forEach((cb) => cb());
+}
+export function useStageWanted() {
+  return useSyncExternalStore(
+    (cb) => {
+      stageListeners.add(cb);
+      return () => void stageListeners.delete(cb);
+    },
+    () => stageWanted,
+    () => false
+  );
+}
+
 /* ── Motion preference ── */
 export const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

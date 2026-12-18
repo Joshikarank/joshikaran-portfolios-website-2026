@@ -5,21 +5,22 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import Slot from "@/components/three/Slot";
 import { CandlesScene, MonogramScene, PcbScene, RagScene } from "@/components/three/lazy";
+import { FlatCandles, FlatMonogram, FlatPcb, FlatRag } from "@/components/flat/Flat";
 import { GithubIcon } from "@/components/BrandIcons";
 import { MaskLines, Reveal } from "@/components/motion";
 import { Serif } from "./SectionHead";
 import { projects, type Project } from "@/lib/projects";
 import { profile } from "@/lib/data";
 
-const SCENES: Record<Project["model"], { Scene: ComponentType; camera: [number, number, number] }> = {
-  candles: { Scene: CandlesScene, camera: [0, 0.5, 5.6] },
-  pcb: { Scene: PcbScene, camera: [0, 1.3, 5] },
-  rag: { Scene: RagScene, camera: [0, 0.8, 5.4] },
-  monogram: { Scene: MonogramScene, camera: [0, 0, 5.2] },
+const SCENES: Record<Project["model"], { Scene: ComponentType; Flat: ComponentType; camera: [number, number, number] }> = {
+  candles: { Scene: CandlesScene, Flat: FlatCandles, camera: [0, 0.5, 5.6] },
+  pcb: { Scene: PcbScene, Flat: FlatPcb, camera: [0, 1.3, 5] },
+  rag: { Scene: RagScene, Flat: FlatRag, camera: [0, 0.8, 5.4] },
+  monogram: { Scene: MonogramScene, Flat: FlatMonogram, camera: [0, 0, 5.2] },
 };
 
 function Card({ p, i }: { p: Project; i: number }) {
-  const { Scene, camera } = SCENES[p.model];
+  const { Scene, Flat, camera } = SCENES[p.model];
   return (
     <article className="group relative grid h-full w-full overflow-hidden rounded-[2rem] border border-line bg-card md:grid-cols-[1fr_1.1fr]">
       <div className="relative z-10 flex flex-col p-6 sm:p-10">
@@ -67,7 +68,7 @@ function Card({ p, i }: { p: Project; i: number }) {
         <span aria-hidden className="text-outline absolute -bottom-6 right-4 select-none font-display text-[10rem] font-bold leading-none tracking-tighter opacity-60">
           {String(i + 1).padStart(2, "0")}
         </span>
-        <Slot className="absolute inset-0" camera={{ position: camera, fov: 35 }}>
+        <Slot className="absolute inset-0" camera={{ position: camera, fov: 35 }} fallback={<Flat />}>
           <Scene />
         </Slot>
       </div>

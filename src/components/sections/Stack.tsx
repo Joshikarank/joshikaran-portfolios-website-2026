@@ -217,7 +217,8 @@ export default function Stack() {
       />
 
       <div className="mt-14 grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
-        <Reveal>
+        {/* The globe animates every frame: desktop only. Phones get the grouped list below. */}
+        <Reveal className="hidden md:block">
           <SkillGlobe />
         </Reveal>
         <ul className="divide-y divide-line border-y border-line">

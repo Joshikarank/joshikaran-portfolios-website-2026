@@ -40,7 +40,7 @@ export default function Contact() {
           lines={["Let's build", "something that", <Serif key="s" className="text-volt-ink">scales.</Serif>]}
           className="font-display text-[clamp(3rem,9vw,8rem)] font-bold leading-[0.88] tracking-[-0.055em]"
         />
-        <Slot className="h-[34vh] w-full lg:h-[46vh]" camera={{ position: [0, 0, 5], fov: 35 }}>
+        <Slot className="h-[34vh] w-full lg:h-[46vh]" camera={{ position: [0, 0, 5], fov: 35 }} phone>
           <HelloScene />
         </Slot>
       </div>
