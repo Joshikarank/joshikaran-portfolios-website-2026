@@ -7,7 +7,23 @@ import { GearboxScene } from "@/components/three/lazy";
 import { Reveal } from "@/components/motion";
 import SectionHead, { Serif } from "./SectionHead";
 import { cadSim } from "@/lib/data";
-import { MAX_RPM, RATIOS, REDLINE, IDLE, createSim, kmh, outputRpm, powerKw, setRev, shift, step, toggleEngine, type Sim } from "@/lib/gearbox";
+import {
+  MAX_RPM,
+  RATIOS,
+  REDLINE,
+  IDLE,
+  brakeKw,
+  createSim,
+  kmh,
+  outputRpm,
+  powerKw,
+  setBrake,
+  setRev,
+  shift,
+  step,
+  toggleEngine,
+  type Sim,
+} from "@/lib/gearbox";
 
 /* ─────────── Tachometer geometry ─────────── */
 const SWEEP = 240; // degrees
@@ -59,6 +75,7 @@ function Playground() {
   const audio = useRef<Audio | null>(null);
   const [sound, setSound] = useState(false);
   const [revving, setRevving] = useState(false);
+  const [braking, setBraking] = useState(false);
   const [engine, setEngine] = useState<Sim["engine"]>("off");
   const revved = useRef(false);
 
@@ -67,6 +84,11 @@ function Playground() {
     if (on) touched.current = true;
     if (on && sim.engine === "running") revved.current = true;
     setRevving(on);
+  };
+  const brake = (on: boolean) => {
+    setBrake(sim, on);
+    if (on) touched.current = true;
+    setBraking(on);
   };
   const ignition = () => {
     touched.current = true;
@@ -95,12 +117,12 @@ function Playground() {
       if (!visible) return;
       step(sim, dt);
 
-      needle.current?.setAttribute("transform", `rotate(${rpmAngle(Math.max(0, sim.rpm))} 60 60)`);
+      needle.current?.setAttribute("transform", `rotate(${rpmAngle(Math.max(0, sim.rpmAvg))} 60 60)`);
       if (sim.engine !== shownEngine) {
         shownEngine = sim.engine;
         setEngine(sim.engine);
       }
-      if (rpmText.current) rpmText.current.textContent = Math.max(0, Math.round(sim.rpm / 10) * 10) + "";
+      if (rpmText.current) rpmText.current.textContent = Math.max(0, Math.round(sim.rpmAvg / 10) * 10) + "";
       if (speedText.current) speedText.current.textContent = String(Math.round(kmh(sim)));
       redZone.current?.setAttribute("opacity", sim.limiter > 0 ? "1" : "0.55");
       if (gearText.current && shownGear !== sim.gear) {
@@ -121,6 +143,7 @@ function Playground() {
       let h = "";
       const off = sim.engine === "off";
       if (sim.blocked > 0) h = "⚠ Downshift refused: it would over-rev the engine";
+      else if (sim.braking && sim.speed > 0.3) h = `Braking · ${Math.round(brakeKw(sim))} kW turning into heat`;
       else if (sim.engine === "cranking") h = "Cranking…";
       else if (off && sim.rev) h = "Engine is off · press ⏻ to start it";
       else if (off && sim.rpm > 120) h = "Engine off · spinning down";
@@ -167,6 +190,11 @@ function Playground() {
       if (on) touched.current = true;
       setRevving(on);
     };
+    const stop = (on: boolean) => {
+      setBrake(sim, on);
+      if (on) touched.current = true;
+      setBraking(on);
+    };
     const key = () => {
       touched.current = true;
       toggleEngine(sim);
@@ -181,6 +209,9 @@ function Playground() {
       if (k === "w" || k === "arrowup") {
         e.preventDefault();
         if (!e.repeat) press(down);
+      } else if (k === "s" || k === "arrowdown") {
+        e.preventDefault();
+        if (!e.repeat) stop(down);
       } else if (down && (k === "e" || k === "arrowright")) {
         e.preventDefault();
         nudge(1);
@@ -221,6 +252,7 @@ function Playground() {
       onPointerLeave={() => {
         hovered.current = false;
         rev(false);
+        brake(false);
       }}
     >
       {/* 3D simulation + HUD */}
@@ -362,6 +394,31 @@ function Playground() {
           >
             <ChevronUp className="h-5 w-5" />
           </button>
+          {/* Phones: brake and rev share their own row, like pedals. */}
+          <div aria-hidden className="order-last -mb-2 h-0 basis-full sm:hidden" />
+          <button
+            type="button"
+            aria-label="Hold to brake"
+            aria-pressed={braking}
+            onPointerDown={(e) => {
+              try {
+                e.currentTarget.setPointerCapture(e.pointerId);
+              } catch {}
+              brake(true);
+            }}
+            onPointerUp={() => brake(false)}
+            onPointerCancel={() => brake(false)}
+            onContextMenu={(e) => e.preventDefault()}
+            onKeyDown={(e) => (e.key === " " || e.key === "Enter") && !e.repeat && brake(true)}
+            onKeyUp={(e) => (e.key === " " || e.key === "Enter") && brake(false)}
+            className={`order-last flex h-14 basis-[calc(36%-0.25rem)] touch-none items-center justify-center gap-2 rounded-2xl border text-sm font-semibold tracking-wide transition active:scale-[0.98] sm:order-none sm:basis-auto sm:w-28 sm:flex-none ${
+              braking
+                ? "border-[#ff5a2a] bg-[#ff5a2a] text-white shadow-[0_0_28px_rgba(255,90,42,0.45)]"
+                : "border-line bg-background text-foreground hover:border-foreground/30"
+            }`}
+          >
+            BRAKE
+          </button>
           <button
             type="button"
             aria-label="Hold to rev"
@@ -377,7 +434,7 @@ function Playground() {
             onContextMenu={(e) => e.preventDefault()}
             onKeyDown={(e) => (e.key === " " || e.key === "Enter") && !e.repeat && rev(true)}
             onKeyUp={(e) => (e.key === " " || e.key === "Enter") && rev(false)}
-            className={`relative order-last flex h-14 basis-full touch-none sm:order-none sm:basis-auto sm:flex-1 items-center justify-center gap-2 overflow-hidden rounded-2xl text-sm font-semibold tracking-wide transition active:scale-[0.98] ${
+            className={`relative order-last flex h-14 basis-[calc(64%-0.25rem)] grow touch-none sm:order-none sm:basis-auto sm:flex-1 items-center justify-center gap-2 overflow-hidden rounded-2xl text-sm font-semibold tracking-wide transition active:scale-[0.98] ${
               revving ? "bg-volt text-[#0a0b05] shadow-[0_0_32px_var(--glow)]" : "bg-foreground text-background"
             }`}
           >
@@ -392,7 +449,7 @@ function Playground() {
             {sound ? <Volume2 className="h-5 w-5 text-volt-ink" /> : <VolumeX className="h-5 w-5 text-muted-foreground" />}
           </button>
         </div>
-        <p className="label mt-3 hidden text-muted-foreground sm:block">Keys while hovering: I ignition · W rev · Q / E shift</p>
+        <p className="label mt-3 hidden text-muted-foreground sm:block">Keys while hovering: I ignition · W rev · S brake · Q / E shift</p>
       </div>
     </div>
   );
@@ -430,6 +487,22 @@ export default function CadSim() {
                 </li>
               ))}
             </ol>
+            <div className="rounded-2xl border border-line bg-background/60 p-5">
+              <p className="label flex items-center gap-2 text-volt-ink">
+                <span className="h-1.5 w-1.5 rounded-full bg-volt" />
+                {cadSim.physics.title}
+              </p>
+              <p className="mt-3 text-sm leading-relaxed">{cadSim.physics.body}</p>
+              <ol className="mt-3 flex flex-wrap items-center gap-1.5">
+                {cadSim.physics.chain.map((c, i) => (
+                  <li key={c} className="flex items-center gap-1.5">
+                    {i > 0 && <span aria-hidden className="text-muted-foreground">→</span>}
+                    <span className="rounded-md border border-line px-2 py-0.5 font-mono text-[11px] text-foreground">{c}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{cadSim.physics.proof}</p>
+            </div>
             <div className="mt-auto flex flex-wrap gap-1.5">
               {cadSim.skills.map((s) => (
                 <span key={s} className="rounded-full border border-line px-3 py-1 text-xs text-muted-foreground">
@@ -442,8 +515,11 @@ export default function CadSim() {
         </div>
         <p className="border-t border-line px-6 py-4 text-xs leading-relaxed text-muted-foreground sm:px-10">
           Every part is modelled in code with real tooth counts, so the ratios (3.14 · 2.20 · 1.57 · 1.12) come straight from
-          the geometry. Speed comes from a simple physics model: torque curve, 1,150 kg, drag and rolling resistance.
-          Every part turns at its true speed, matching the tachometer; fast parts are drawn with motion blur, the way a camera sees them.
+          the geometry. The physics is first-principles: throttle airflow fills each cylinder, compression and combustion
+          pressure push the pistons, and that torque turns the crank, slips or grips the clutch, and drives a 1,150 kg car
+          against drag; the brakes stop it at the tyres&rsquo; grip limit and heat up doing it. Torque, idle, engine braking and the stop
+          all emerge from it. Every part turns at its true speed,
+          matching the tachometer; fast parts are drawn with motion blur, the way a camera sees them.
         </p>
       </Reveal>
     </section>

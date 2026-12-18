@@ -117,6 +117,7 @@ function useGearboxMats(m: ReturnType<typeof useMats>, dark: boolean) {
       pairDiscs: PAIRS_X.map(() => ghost(clone(m.chrome, glow))),
       counterDiscs: PAIRS_X.map(() => ghost(clone(m.gunmetal, glow))),
       block: clone(m.glass, "#ff5a2a"),
+      wheel: clone(m.ink, "#ff4a1a"),
       plugs: clone(m.ember, "#ff7a45"),
       flashes: CYL.map(flash),
     };
@@ -165,6 +166,7 @@ export default function GearboxScene({ sim }: { sim: Sim }) {
   const rodGhosts = useRef<(THREE.Mesh | null)[][]>([[], []]);
   const crankGhosts = useRef<(THREE.Mesh | null)[]>([]);
   const fire = useRef([0, 0]);
+  const firedSeen = useRef([0, 0]);
   const discGeo = useMemo(() => {
     const out: Record<number, THREE.CylinderGeometry> = {};
     for (const z of [12, 14, 15, 18, 21, 22, 24]) out[z] = new THREE.CylinderGeometry(outerR(z), outerR(z), 0.165, 48);
@@ -174,16 +176,17 @@ export default function GearboxScene({ sim }: { sim: Sim }) {
   const rods = useRef<(THREE.Mesh | null)[]>([]);
   const flashes = useRef<(THREE.Sprite | null)[]>([]);
   const root = useRef<THREE.Group>(null);
-  const ang = useRef({ engine: 0, out: 0, glow: [0, 0, 0, 0], collarGlow: 0, heat: 0 });
+  const ang = useRef({ glow: [0, 0, 0, 0], collarGlow: 0, heat: 0 });
 
   useFrame((state, dt) => {
     const a = ang.current;
     const shutter = Math.min(dt, 1 / 30); // exposure: one frame
-    const wE = sim.rpm * RAD_PER_RPM; // engine, rad/s (true)
+    // Every angle comes straight from the physics: crank, gearbox input (after the clutch), output.
+    const wE = sim.omega; // crank, rad/s (true)
+    const wIn = sim.omegaIn; // gearbox input shaft, rad/s
     const wOut = outputRpm(sim) * RAD_PER_RPM; // output shaft, rad/s (true)
-    a.engine += wE * dt;
-    a.out += wOut * dt;
-    const th = a.engine;
+    const th = sim.theta;
+    const thIn = sim.thetaIn;
     const sweepE = Math.min(TAU, Math.abs(wE) * shutter); // crank angle swept this frame
     const blurE = clamp01((sweepE - 0.12) / 0.5);
     const dir = wE >= 0 ? 1 : -1;
@@ -208,7 +211,6 @@ export default function GearboxScene({ sim }: { sim: Sim }) {
       cg.visible = blurE > 0;
       cg.rotation.x = th - (dir * sweepE * k) / (GHOSTS - 1);
     });
-    const lit = sim.engine === "running" ? (sim.limiter > 0 ? 0.25 : 1) : 0;
     CYL.forEach((cyl, i) => {
       pose(cyl, th, rods.current[i], pistons.current[i]);
       if (pistons.current[i]) pistons.current[i]!.visible = blurE < 0.6;
@@ -222,12 +224,13 @@ export default function GearboxScene({ sim }: { sim: Sim }) {
         if (rg) rg.visible = blurE > 0;
         if (blurE > 0) pose(cyl, t, rg, pg);
       }
-      // Combustion: a flash each time this cylinder passes top dead centre. At high rpm it
-      // fires several times per frame, so the flashes merge into a steady glow.
-      const phase = th + (cyl.sign < 0 ? Math.PI : 0);
-      const fired = Math.floor(phase / TAU) !== Math.floor((phase - sweepE * dir) / TAU);
-      fire.current[i] = fired && lit > 0 ? 1 : fire.current[i] * Math.exp(-dt * 22);
-      const f = fire.current[i] * lit * (0.2 + Math.max(sim.throttle, sim.surge * 2) * 0.8);
+      // Combustion: a flash each time the physics fires this cylinder, as bright as the charge it
+      // burned. At high rpm it fires several times per frame, so the flashes merge into a glow.
+      const c = sim.cyl[i];
+      const fired = c.fired !== firedSeen.current[i];
+      firedSeen.current[i] = c.fired;
+      fire.current[i] = fired ? Math.min(1, 0.25 + c.charge) : fire.current[i] * Math.exp(-dt * 22);
+      const f = fire.current[i];
       const sp = flashes.current[i];
       if (sp) sp.scale.setScalar(0.25 + f * 0.35);
       setOpacity(s.flashes[i], f * (dark ? 1 : 0.7));
@@ -242,11 +245,11 @@ export default function GearboxScene({ sim }: { sim: Sim }) {
     // Gearbox kinematics: input drives the countershaft; each output gear free-wheels on
     // the main shaft at its own speed — only the engaged one is locked by the collar.
     const [zi, zc0] = TEETH.input;
-    const thC = meshOffset(zc0) - (zi / zc0) * th;
-    const wC = (zi / zc0) * wE;
-    if (inGear.current) inGear.current.rotation.y = th;
+    const thC = meshOffset(zc0) - (zi / zc0) * thIn;
+    const wC = (zi / zc0) * wIn;
+    if (inGear.current) inGear.current.rotation.y = thIn;
     if (cGears.current[4]) cGears.current[4].rotation.y = thC;
-    setOpacity(s.inputDisc, Math.max(toothBlur(wE, shutter, zi), toothBlur(wC, shutter, zc0)) * 0.7);
+    setOpacity(s.inputDisc, Math.max(toothBlur(wIn, shutter, zi), toothBlur(wC, shutter, zc0)) * 0.7);
     TEETH.speeds.forEach(([zc, zo], k) => {
       const c = cGears.current[k];
       if (c) c.rotation.y = thC;
@@ -269,12 +272,12 @@ export default function GearboxScene({ sim }: { sim: Sim }) {
       const target = sim.gear > 0 ? PAIRS_X[sim.gear - 1] - 0.24 : COLLAR_N;
       collar.current.position.x = damp(collar.current.position.x, target, 14, dt);
     }
-    if (collarSpin.current) collarSpin.current.rotation.y = a.out;
+    if (collarSpin.current) collarSpin.current.rotation.y = sim.thetaOut;
     a.collarGlow = damp(a.collarGlow, sim.clutch > 0 ? 1.6 : 0.15, 10, dt);
     setGlow(s.collar, a.collarGlow);
 
     // Wheel (keyed to the output shaft): the stripe smears into a streak, then a ring.
-    if (wheel.current) wheel.current.rotation.y = a.out;
+    if (wheel.current) wheel.current.rotation.y = sim.thetaOut;
     const sweep = Math.min(TAU, Math.abs(wOut) * shutter);
     const blur = clamp01((sweep - 0.15) / 0.5);
     setGlow(s.mark, (dark ? 0.7 : 0.4) * (1 - blur));
@@ -290,6 +293,9 @@ export default function GearboxScene({ sim }: { sim: Sim }) {
     setOpacity(s.smear, blur * (1 - ringMix) * Math.min(0.9, 4 / (BLUR_STEPS - 1)));
     setOpacity(s.ring, ringMix * (dark ? 0.3 : 0.4));
     setOpacity(s.rimBlur, Math.min(0.92, Math.max(0, (sweep - 0.4) / 1.2)));
+
+    // Brakes: the wheel glows with the heat the brakes have soaked up (physics: ∫F·v dt).
+    setGlow(s.wheel, Math.min(1, sim.brakeHeat) * (dark ? 1.6 : 1.1));
 
     // Rev limiter: the block heats up red while the ignition cuts.
     a.heat = damp(a.heat, sim.limiter > 0 ? 1 : 0, 12, dt);
@@ -401,7 +407,7 @@ export default function GearboxScene({ sim }: { sim: Sim }) {
           <mesh key={`pl${x}`} geometry={g.plate} material={m.glass} position={[x, 0, 0]} renderOrder={2} />
         ))}
         <group position={[WHEEL_X, 0, 0]} rotation={ON_SHAFT}>
-          <mesh ref={wheel} geometry={g.wheel} material={m.ink}>
+          <mesh ref={wheel} geometry={g.wheel} material={s.wheel}>
             <mesh ref={sharpMark} geometry={g.wheel_mark} material={s.mark} />
             {Array.from({ length: BLUR_STEPS }, (_, i) => (
               <mesh

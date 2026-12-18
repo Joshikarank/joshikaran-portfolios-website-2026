@@ -81,11 +81,17 @@ export const cadSim = {
     "Building a CAD tool meant learning mechanical engineering to the level the product needed: gear geometry, tolerances, how parts are made and fit together. The gearbox here is modelled the same way, then driven by a physics simulation.",
   steps: [
     { title: "Learn the mechanics", body: "Gear geometry, loads, tolerances and how parts are made, deep enough to reason like the engineers who use the tool." },
-    { title: "Capture the parameters", body: "Ratios, torque curves, masses, tolerances: the numbers that decide how the real thing behaves." },
+    { title: "Capture the parameters", body: "Bore, stroke, compression, ratios, masses: the numbers that decide how the real thing behaves." },
     { title: "Model it in CAD", body: "Parametric, code-driven models, so the geometry and its parameters never drift apart." },
     { title: "Check fit and motion", body: "Meshing, clearances and kinematics: parts that interlock and move the way they should." },
-    { title: "Simulate the physics", body: "Torque, drag, mass and limits, to test how it behaves before anything is built." },
+    { title: "Simulate the physics", body: "Pressure, inertia, friction and drag, to test how it behaves before anything is built." },
   ],
+  physics: {
+    title: "Not a scripted animation",
+    body: "No line of code says “go faster” or “show 120 N·m”. Your buttons only move the throttle, the brake and the gear lever, like a driver's. Everything else is calculated, thousands of times a second:",
+    chain: ["Throttle", "Airflow", "Cylinder pressure", "Crank torque", "Clutch", "Gears", "Wheels", "Car"],
+    proof: "Make the car twice as heavy and it accelerates half as fast; shrink the pistons and the torque drops with their area; take away the fuel and it won't start. Torque, idle, engine braking and stopping distance all come out of the equations.",
+  },
   skills: ["Parametric CAD", "Gear kinematics", "Tolerances & fits", "Code-based CAD (Sculta)", "Three.js / WebGL", "Physics simulation", "Mechanical simulation"],
 };
 
